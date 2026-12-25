@@ -1,0 +1,55 @@
+name: Migrate Anarchy Eagler source
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/MIGRATE-START.md"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout destination repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 1
+
+      - name: Copy complete source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch anarchy-client https://github.com/Aterolo/Eagler-26.2-Client.git /tmp/anarchy-source
+          rsync -a --exclude='.git/' --exclude='.github/workflows/' --exclude='README.md' /tmp/anarchy-source/ ./
+          cat > README.md <<'EOF'
+          # Anarchy Eagler — Eaglercraft 26.2
+
+          This repository contains the independent source snapshot for the Anarchy Eagler client.
+
+          - Target: Eaglercraft 26.2
+          - Output: standalone browser HTML
+          - Build: GitHub Actions → Build Anarchy Eagler 26.2
+          - ElytraFlight configuration under Movement
+          - Velocity and AutoClicker are excluded from the requested module set
+
+          The client source is maintained directly in this repository.
+          EOF
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to migrate."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Migrate complete Anarchy Eagler source"
+            git push origin HEAD:main
+          fi
+
+      - name: Start standalone build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build-anarchy-eagler.yml --ref main
