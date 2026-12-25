@@ -6,9 +6,6 @@ run-name: "Build Anarchy Eagler"
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
   
 permissions:
   contents: read
@@ -25,8 +22,8 @@ jobs:
       - name: Checkout Anarchy Eagler source
         uses: actions/checkout@v4
         with:
-          repository: Aterolo/Eagler-26.2-Client
-          ref: anarchy-client
+          repository: Aterolo/Anarchy-Eagler
+          ref: main
           fetch-depth: 1
 
       - name: Checkout known-good Eaglercraft 26.2 u2 workspace
